@@ -18,6 +18,8 @@ class UserSeeder extends Seeder
             'email' => 'admin@pelindo.co.id',
             'password' => Hash::make('password'), // Password default: password
             'email_verified_at' => now(),
+            'role' => 'superadmin',
+            'entity_id' => null,
         ]);
     }
 }

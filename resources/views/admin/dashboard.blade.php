@@ -97,7 +97,7 @@
 
     <div class="max-w-[1600px] mx-auto w-full space-y-8 pb-16">
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm flex flex-col xl:flex-row items-center justify-between gap-8 animate-fade">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 md:p-8 shadow-sm flex flex-col xl:flex-row items-center justify-between gap-6 md:gap-8 animate-fade">
             
             <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-6 w-full xl:w-auto">
                 <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
@@ -107,12 +107,12 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap justify-center gap-3 w-full xl:w-auto">
-                <a href="{{ route('admin.infrastructures.create') }}" class="bg-[#003366] hover:bg-[#001e3c] text-white px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-900/20 transition-all flex items-center gap-2">
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-3 w-full xl:w-auto">
+                <a href="{{ route('admin.infrastructures.create') }}" class="bg-[#003366] hover:bg-[#001e3c] text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-900/20 transition-all flex items-center justify-center gap-2 flex-1 min-w-[140px] sm:flex-initial">
                     <i class="fas fa-plus"></i> Aset Baru
                 </a>
-                <a href="{{ route('admin.breakdowns.create') }}" class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-900/20 transition-all flex items-center gap-2">
-                    <i class="fas fa-triangle-exclamation"></i> Lapor Kerusakan
+                <a href="{{ route('admin.breakdowns.index') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-900/20 transition-all flex items-center justify-center gap-2 flex-1 min-w-[140px] sm:flex-initial">
+                    <i class="fas fa-triangle-exclamation"></i> Kelola Kerusakan
                 </a>
             </div>
         </div>
@@ -318,38 +318,51 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[800px]">
+                <table class="w-full text-left border-collapse min-w-[640px]">
                     <thead>
                         <tr class="bg-[#002244] text-slate-300 text-[10px] font-black uppercase tracking-[0.2em]">
-                            <th class="px-8 py-5 w-16 text-center">NO</th>
-                            <th class="px-8 py-5">Entitas Pelabuhan</th>
-                            <th class="px-8 py-5">Identitas Alat</th>
-                            <th class="px-8 py-5">Ringkasan Kendala</th>
-                            <th class="px-8 py-5 text-center">Status</th>
+                            <th class="px-4 sm:px-6 py-4 w-16 text-center">NO</th>
+                            <th class="px-4 sm:px-6 py-4">Entitas Pelabuhan</th>
+                            <th class="px-4 sm:px-6 py-4">Identitas Alat</th>
+                            <th class="px-4 sm:px-6 py-4">Ringkasan Kendala</th>
+                            <th class="px-4 sm:px-6 py-4 text-center">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-xs font-medium">
                         @forelse($recent_logs ?? [] as $index => $log)
+                        @php
+                            $infrastructure = optional($log)->infrastructure;
+                            $entityName = $infrastructure && $infrastructure->entity ? $infrastructure->entity->name : '-';
+                            $codeName = $infrastructure ? $infrastructure->code_name : '-';
+                            $repairStatus = optional($log)->repair_status ?? '-';
+                            $issueDetail = optional($log)->issue_detail ?? '-';
+                        @endphp
                         <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-8 py-5 text-center text-slate-400 font-bold">{{ $index + 1 }}</td>
-                            <td class="px-8 py-5 text-slate-600 uppercase font-bold">{{ $log->infrastructure->entity->name ?? '-' }}</td>
-                            <td class="px-8 py-5">
-                                <span class="text-[#003366] font-black uppercase bg-blue-50 px-3 py-1.5 rounded border border-blue-100">{{ $log->infrastructure->code_name ?? '-' }}</span>
+                            <td class="px-4 sm:px-6 py-4 text-center text-slate-400 font-bold">{{ $index + 1 }}</td>
+                            <td class="px-4 sm:px-6 py-4 text-slate-600 uppercase font-bold">{{ $entityName }}</td>
+                            <td class="px-4 sm:px-6 py-4">
+                                <span class="text-[#003366] font-black uppercase bg-blue-50 px-3 py-1.5 rounded border border-blue-100">{{ $codeName }}</span>
                             </td>
-                            <td class="px-8 py-5 text-slate-600 max-w-[200px] truncate" title="{{ $log->issue_detail }}">{{ $log->issue_detail }}</td>
-                            <td class="px-8 py-5 text-center">
-                                @if($log->repair_status == 'order_part')
-                                    <span class="bg-[#ef4444] text-white text-[9px] font-black px-3 py-1.5 rounded-md uppercase tracking-widest shadow-sm">Order Part</span>
-                                @elseif($log->repair_status == 'on_progress')
-                                    <span class="bg-[#f59e0b] text-white text-[9px] font-black px-3 py-1.5 rounded-md uppercase tracking-widest shadow-sm">On Progress</span>
-                                @else
-                                    <span class="bg-slate-200 text-slate-600 text-[9px] font-black px-3 py-1.5 rounded-md uppercase tracking-widest">{{ str_replace('_', ' ', $log->repair_status) }}</span>
-                                @endif
+                            <td class="px-4 sm:px-6 py-4 text-slate-600 max-w-[220px] truncate" title="{{ $issueDetail }}">{{ $issueDetail }}</td>
+                            <td class="px-4 sm:px-6 py-4 text-center">
+                                @php
+                                    $rs = is_string($repairStatus) ? \App\Enums\RepairStatus::tryFrom($repairStatus) : null;
+                                    $badgeClass = match (true) {
+                                        $repairStatus === '-' => 'bg-slate-100 text-slate-500',
+                                        $rs === \App\Enums\RepairStatus::OrderPart => 'bg-red-500 text-white shadow-sm',
+                                        $rs === \App\Enums\RepairStatus::OnProgress => 'bg-amber-500 text-white shadow-sm',
+                                        $rs === \App\Enums\RepairStatus::Resolved => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+                                        default => 'bg-slate-200 text-slate-700',
+                                    };
+                                @endphp
+                                <span class="inline-block text-[9px] font-black px-3 py-1.5 rounded-md tracking-widest max-w-[12rem] leading-tight {{ $badgeClass }}">
+                                    {{ \App\Enums\RepairStatus::labelFor(is_string($repairStatus) ? $repairStatus : null) }}
+                                </span>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="px-8 py-16 text-center text-slate-400">
+                            <td colspan="5" class="px-4 sm:px-6 py-12 text-center text-slate-400">
                                 <span class="text-[10px] font-black uppercase tracking-widest"><i class="fas fa-check-circle mr-2 text-emerald-400"></i> Tidak ada laporan kerusakan alat saat ini.</span>
                             </td>
                         </tr>

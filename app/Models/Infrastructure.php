@@ -17,4 +17,9 @@ class Infrastructure extends Model
     {
         return $this->belongsTo(Entity::class);
     }
+
+    public function breakdownLogs()
+    {
+        return $this->hasMany(BreakdownLog::class);
+    }
 }

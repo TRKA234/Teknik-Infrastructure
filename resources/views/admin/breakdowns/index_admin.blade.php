@@ -1,9 +1,9 @@
 <x-app-layout>
     <div class="max-w-[1600px] mx-auto w-full space-y-8 pb-16 pt-8 px-4 animate-fade-up">
-        
+
         <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-red-600 to-red-400"></div>
-            
+
             <div class="flex items-center gap-5">
                 <div class="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center text-2xl border border-red-100 shadow-inner">
                     <i class="fas fa-clipboard-list"></i>
@@ -13,7 +13,7 @@
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Pemantauan Kendala Seluruh Cabang Pelindo</p>
                 </div>
             </div>
-            
+
             <div class="bg-slate-50 px-6 py-3 rounded-xl border border-slate-200 text-center">
                 <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Akses Mode</p>
                 <p class="text-sm font-black text-red-600 uppercase">Administrator Pusat</p>
@@ -25,57 +25,68 @@
                 <i class="fas fa-check-circle text-emerald-500 text-lg"></i> {{ session('success') }}
             </div>
         @endif
+        @if(session('info'))
+            <div class="bg-blue-50 text-blue-800 border border-blue-200 px-6 py-4 rounded-xl text-sm font-medium flex items-center gap-3">
+                <i class="fas fa-circle-info text-blue-500 text-lg"></i> {{ session('info') }}
+            </div>
+        @endif
 
         <div class="bg-white rounded-[2rem] border border-slate-200 overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-left border-collapse min-w-[720px]">
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] border-b border-slate-200">
-                            <th class="px-8 py-6 w-16 text-center">NO</th>
-                            <th class="px-8 py-5">Identitas Alat</th>
-                            <th class="px-8 py-5">Lokasi Entitas</th>
-                            <th class="px-8 py-5">Detail Laporan</th>
-                            <th class="px-8 py-5 text-center">Tahap Pekerjaan</th>
-                            <th class="px-8 py-5 text-center">PIC / Vendor</th>
-                            <th class="px-8 py-5 text-right">Manajemen</th>
+                            <th class="px-4 sm:px-6 py-4 w-14 text-center">NO</th>
+                            <th class="px-4 sm:px-6 py-4">Identitas Alat</th>
+                            <th class="px-4 sm:px-6 py-4">Lokasi Entitas</th>
+                            <th class="px-4 sm:px-6 py-4">Detail Laporan</th>
+                            <th class="px-4 sm:px-6 py-4 text-center">Tahap Pekerjaan</th>
+                            <th class="px-4 sm:px-6 py-4 text-center">PIC / Vendor</th>
+                            <th class="px-4 sm:px-6 py-4 text-center">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($logs as $index => $log)
                         <tr class="hover:bg-red-50/30 transition-colors group">
-                            <td class="px-8 py-6 text-center text-slate-400 font-bold text-xs">{{ $index + 1 }}</td>
-                            <td class="px-8 py-6">
+                            <td class="px-4 sm:px-6 py-4 text-center text-slate-400 font-bold text-xs">{{ $index + 1 }}</td>
+                            <td class="px-4 sm:px-6 py-4">
                                 <span class="font-black text-[#003366] text-xs uppercase px-3 py-1.5 bg-slate-50 rounded border border-slate-200 shadow-sm">
                                     {{ $log->infrastructure->code_name ?? 'TERHAPUS' }}
                                 </span>
                             </td>
-                            <td class="px-8 py-6 text-xs font-bold text-slate-600 uppercase tracking-tight">
+                            <td class="px-4 sm:px-6 py-4 text-xs font-bold text-slate-600 uppercase tracking-tight">
                                 <i class="fas fa-map-marker-alt text-slate-300 mr-1"></i> {{ $log->infrastructure->entity->name ?? 'TERHAPUS' }}
                             </td>
-                            <td class="px-8 py-6">
-                                <p class="text-xs text-slate-700 font-medium max-w-xs leading-relaxed italic">"{{ $log->issue_detail }}"</p>
+                            <td class="px-4 sm:px-6 py-4">
+                                <p class="text-xs text-slate-700 font-medium max-w-xs leading-relaxed italic line-clamp-3">"{{ $log->issue_detail }}"</p>
                                 <div class="flex items-center gap-1.5 mt-2">
                                     <i class="far fa-clock text-[10px] text-slate-400"></i>
                                     <span class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{{ $log->created_at->format('d M Y | H:i') }}</span>
                                 </div>
                             </td>
-                            <td class="px-8 py-6 text-center">
-                                @if($log->repair_status == 'resolved')
+                            <td class="px-4 sm:px-6 py-4 text-center">
+                                @if(\App\Enums\RepairStatus::tryFrom($log->repair_status)?->isResolved())
                                     <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded text-[9px] font-black uppercase tracking-widest">Selesai (Ready)</span>
                                 @else
-                                    <span class="bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded text-[9px] font-black uppercase tracking-widest">{{ str_replace('_', ' ', $log->repair_status) }}</span>
+                                    <span class="bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded text-[9px] font-black uppercase tracking-widest">{{ \App\Enums\RepairStatus::labelFor($log->repair_status) }}</span>
                                 @endif
                             </td>
-                            <td class="px-8 py-6 text-center">
+                            <td class="px-4 sm:px-6 py-4 text-center">
                                 <span class="text-[10px] font-black text-slate-500 uppercase bg-slate-50 px-2 py-1 rounded border border-slate-200">{{ $log->vendor_pic ?? 'Internal' }}</span>
                             </td>
-                            <td class="px-8 py-6 text-right">
-                                <form action="{{ route('admin.breakdowns.destroy', $log->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus log ini secara permanen?');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="w-8 h-8 bg-white border border-slate-200 text-slate-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 rounded-lg flex items-center justify-center transition-all shadow-sm">
-                                        <i class="fas fa-trash-alt text-[10px]"></i>
-                                    </button>
-                                </form>
+                            <td class="px-4 sm:px-6 py-4 text-center">
+                                <div class="flex items-center justify-center gap-2 flex-wrap">
+                                    <a href="{{ route('admin.breakdowns.show', $log->id) }}"
+                                       class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all">
+                                        <i class="fas fa-file-lines"></i> Detail
+                                    </a>
+                                    <form action="{{ route('admin.breakdowns.destroy', $log->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus log ini secara permanen?');">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="w-8 h-8 bg-white border border-slate-200 text-slate-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 rounded-lg flex items-center justify-center transition-all shadow-sm" title="Hapus">
+                                            <i class="fas fa-trash-alt text-[10px]"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         @empty
